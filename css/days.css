@@ -1,0 +1,109 @@
+/* days */
+/* ---- date strip ---- */
+#v-days .dpick{position:relative;scroll-padding:0;padding:6px 2px 12px}
+#v-days .dpick button{scroll-snap-align:center}
+#v-days .dpick button.on{box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 16px rgb(31 79 216/.38);translate:0 -3px}
+
+/* ---- hero: drag sideways, credit in the flow so it never sits under the date tags ---- */
+#v-days .dhero{touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+#v-days .dhero.drag{cursor:grabbing}
+#v-days.mv .dhero{transition:translate .45s var(--pop)}
+#v-days.mv .dhero.drag{transition:none}
+#v-days .dhero .cr{position:static;display:block;width:max-content;max-width:100%;margin:10px -6px -10px auto;padding:6px;font-size:12px;opacity:.85}
+
+/* ---- fixed times: one row per time ---- */
+#v-days .fixbar{padding:12px 14px 6px}
+#v-days .fixbar>b{display:block;font:800 15px var(--disp);margin:0 2px 4px}
+#v-days .fixbar a{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:6px 2px;border-top:1px solid color-mix(in srgb,var(--red) 22%,transparent);text-decoration:none;white-space:normal;color:var(--ink)}
+#v-days .fixbar a span{font:800 17px var(--disp);color:var(--red)}
+#v-days .fixbar a em{font-style:normal;line-height:1.3}
+#v-days .fixbar a i{font-style:normal;font-size:20px;color:var(--red)}
+
+#v-days #jnow i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+
+/* ---- timeline: big stops, quiet travel legs and sun rows ---- */
+#v-days .tl h4{font-size:20px;line-height:1.2}
+#v-days .tl li.stop .tm{font-size:18px;font-weight:800}
+#v-days .tl li.leg .it{padding:0 0 8px}
+#v-days .tl li.leg .legp{display:block;background:none;border:0;padding:2px 0;font-size:13px;color:var(--mute)}
+#v-days .tl li.leg .legp svg{display:inline-block;vertical-align:-3px;margin-right:6px}
+#v-days .tl li.sun .tm{font-size:14px;padding-top:9px}
+#v-days .tl li.sun .dot{width:14px;height:14px;margin-top:11px}
+#v-days .tl li.sun .it{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 0 14px}
+#v-days .tl li.sun h4{margin:0;font-size:14px}
+#v-days .tl li.sun .small{font-size:13px}
+
+/* the coloured line: each row draws its own piece, so Busan is blue and Seoul red */
+#v-days .tl>li::after{content:"";position:absolute;left:83.5px;top:0;bottom:0;width:3px;background:var(--blue);transform-origin:top;transform:scaleY(var(--p,1));pointer-events:none}
+#v-days .tl>li.se::after{background:var(--red)}
+#v-days .tl>li:first-child::after{top:18px}
+#v-days .tl>li:last-child::after{bottom:calc(100% - 18px)}
+@media(max-width:900px){#v-days .tl>li::after{left:68.5px}}
+@supports (animation-timeline:view()){
+ #v-days.mv .tl>li{view-timeline-name:--seg;view-timeline-inset:82% 18%}
+ #v-days.mv .tl>li::after{animation:dFill linear both;animation-timeline:--seg;animation-range:cover 0% cover 100%}
+}
+@keyframes dFill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#v-days.mv .tl .dot.hit{animation:dPop .5s var(--pop)}
+@keyframes dPop{0%{scale:.3}60%{scale:1.35}100%{scale:1}}
+
+/* red banner: tinted by default, solid only on the stop coming up */
+#v-days .tl .late{background:var(--redBg);color:var(--ink);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-left:5px solid var(--redFill);border-radius:12px;padding:9px 12px}
+#v-days .tl .late b{display:table;background:var(--redFill);color:#fff;border-radius:6px;padding:2px 7px;margin-bottom:5px;font-size:12px}
+#v-days .tl li.upnext .late{background:var(--redFill);color:#fff;border-color:var(--redFill)}
+#v-days .tl li.upnext .late b{background:#fff;color:#b3122c}
+#v-days .tl li.upnext .late :is(a,.small){color:#fff}
+
+/* ---- you are here ---- */
+#v-days .tl li.nowli .tm{color:var(--red);padding-top:6px}
+#v-days .tl li.nowli .dot{background:var(--redFill);border-color:var(--redFill);margin-top:9px}
+#v-days .tl li.nowli .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--redFill);opacity:.45}
+#v-days.mv .tl li.nowli .dot::after{animation:dPulse 1.8s ease-out infinite}
+@keyframes dPulse{from{transform:scale(.6);opacity:.9}to{transform:scale(1.8);opacity:0}}
+#v-days .tl li.nowli .it{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+#v-days .tl li.nowli span{background:var(--redFill);color:#fff;border-radius:99px;padding:5px 12px;font:700 13px var(--disp);white-space:nowrap}
+#v-days .tl li.nowli .it::after{content:"";flex:1;border-top:2px dashed var(--red);opacity:.6}
+/* finished: quieter colours, not faded text, so it stays readable */
+#v-days .tl li.done :is(.tm,h4,.it>p,.getthere,.small){color:var(--mute)}
+#v-days .tl li.done .late{background:var(--soft);border-color:var(--line);color:var(--mute)}
+#v-days .tl li.done .late b{background:var(--soft);color:var(--mute);padding-left:0}
+#v-days .tl li.done .dot{opacity:.55;box-shadow:none}
+#v-days .tl li.done :is(.stopimg,.pass){opacity:.6}
+#v-days .tl li.upnext .it{background:light-dark(rgb(31 79 216/.07),rgb(122 162 255/.12));box-shadow:inset 0 0 0 2px var(--blue);border-radius:16px;margin:0 -8px 12px;padding:10px 8px 12px}
+#v-days .tl li.upnext.se .it{background:light-dark(rgb(215 38 61/.06),rgb(255 107 125/.11));box-shadow:inset 0 0 0 2px var(--red)}
+#v-days .tl li.upnext h4::before{content:"Next";background:var(--blueFill);color:#fff;border-radius:99px;padding:3px 9px;font:700 12px var(--body)}
+#v-days .tl li.upnext.se h4::before{background:var(--redFill)}
+
+/* ---- photos and food card ---- */
+#v-days.mv .stopimg.hit img{animation:dPic .7s var(--ease)}
+@keyframes dPic{from{opacity:.35;transform:scale(1.07)}to{opacity:1;transform:none}}
+#v-days .food summary{min-height:44px}
+#v-days.mv .food[open]>:not(summary),#v-days.mv .food[open] .fl li{animation:dDown .4s var(--ease) both}
+#v-days.mv .food[open] .fl li:nth-child(2){animation-delay:.05s}
+#v-days.mv .food[open] .fl li:nth-child(3){animation-delay:.1s}
+#v-days.mv .food[open] .fl li:nth-child(n+4){animation-delay:.15s}
+@keyframes dDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ---- switching day ---- */
+/* fallback without view transitions */
+#v-days.mv.sl-f>:is(.dhero,.fixbar,.g2){animation:vF .34s var(--ease) both}
+#v-days.mv.sl-b>:is(.dhero,.fixbar,.g2){animation:vB .34s var(--ease) both}
+html[data-vt]::view-transition{pointer-events:none}
+html[data-vt] .top{view-transition-name:daytop}
+html[data-vt] .btab{view-transition-name:daytab}
+html[data-vt]::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html[data-vt]::view-transition-group(daytop),html[data-vt]::view-transition-group(daytab){z-index:5}
+html[data-vt]::view-transition-group(dayhero){overflow:clip;border-radius:26px}
+html[data-vt]::view-transition-old(dayhero),html[data-vt]::view-transition-new(dayhero){width:100%;height:100%;object-fit:cover}
+html[data-vt]::view-transition-old(daytitle),html[data-vt]::view-transition-new(daytitle){width:auto;height:auto}
+html[data-vt=f]::view-transition-old(dayhero),html[data-vt=f]::view-transition-old(daytitle){animation:.3s ease both dOutL}
+html[data-vt=f]::view-transition-new(dayhero),html[data-vt=f]::view-transition-new(daytitle){animation:.4s cubic-bezier(.2,.8,.2,1) both dInR}
+html[data-vt=b]::view-transition-old(dayhero),html[data-vt=b]::view-transition-old(daytitle){animation:.3s ease both dOutR}
+html[data-vt=b]::view-transition-new(dayhero),html[data-vt=b]::view-transition-new(daytitle){animation:.4s cubic-bezier(.2,.8,.2,1) both dInL}
+@keyframes dOutL{to{opacity:0;transform:translateX(-56px)}}
+@keyframes dOutR{to{opacity:0;transform:translateX(56px)}}
+@keyframes dInR{from{opacity:0;transform:translateX(56px)}}
+@keyframes dInL{from{opacity:0;transform:translateX(-56px)}}
+
+/* desktop: food sits under the timeline, map and notes stay alongside */
+@media(min-width:981px){#v-days .g2>.food{grid-column:1;margin-top:0!important}#v-days .g2>.dside{grid-column:2;grid-row:1/span 2}}

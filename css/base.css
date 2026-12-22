@@ -1,0 +1,16 @@
+/* Shared layer: loads after the styles in index.html. Page styles live in home.css, days.css, tickets.css and touch.css. */
+:root{
+--redFill:light-dark(#d01f38,#c8233c);--blueFill:light-dark(#1f4fd8,#2f5fe0); /* fills that carry white text, 4.5:1 or better */
+--card:light-dark(rgb(255 255 255/.86),rgb(24 31 50/.84));
+--bar:light-dark(rgb(255 255 255/.94),rgb(17 23 39/.95));
+--ease:cubic-bezier(.2,.8,.2,1);--pop:cubic-bezier(.3,1.6,.5,1)}
+/* white text needs a darker fill in dark mode */
+.late,.stamp,.chip b{background:var(--redFill)}
+.btn.pri,.dpick button.on,.side a.nv.on{background:var(--blueFill);border-color:var(--blueFill);color:#fff}
+.btn.pri:hover,.dpick button.on:hover{background:var(--blueFill)}
+/* real glass only on the bars and round buttons: blurring every card makes phones stutter */
+.card,.gal figure,.btn,.chip,.dpick button,.pass,.next,select.pv,input.search{-webkit-backdrop-filter:none;backdrop-filter:none}
+.card,.gal figure{background:var(--card)}
+.btab{background:var(--bar)}
+.top{background:light-dark(rgb(255 255 255/.84),rgb(17 23 39/.86))}
+.modal .card{background:var(--bar)}

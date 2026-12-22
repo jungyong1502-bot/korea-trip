@@ -1,0 +1,113 @@
+/* tickets: boarding passes (.pass, also on Home, Day and Ask pages), booking cards, full-screen code */
+
+/* ---- boarding pass: two halves with notches cut where they meet ---- */
+:root:root .pass.pass{--a:light-dark(#e9f1ff,#1b2a52);--b:light-dark(#fff,#131a2b);--edge:light-dark(#c5d4f2,#324063);--veh:var(--blueFill);
+ container-type:inline-size;background:none;border:0;box-shadow:none;overflow:visible;border-radius:0;color:light-dark(#0e1626,#eef2fb);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:root .pass.pass.train{--a:light-dark(#ffecef,#3a1820);--edge:light-dark(#f0c6cd,#57303b);--veh:var(--redFill)}
+.pass .phead,.pass .pfoot{position:relative;border:1px solid var(--edge)}
+.pass .phead{border-bottom:0;border-radius:var(--r) var(--r) 0 0;
+ background:radial-gradient(circle at 0 100%,#0000 11px,var(--edge) 11px 12.5px,#0000 13px) -1px 1px/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 11px,var(--edge) 11px 12.5px,#0000 13px) right -1px top 1px/51% 100% no-repeat,linear-gradient(160deg,var(--a),var(--b) 85%);
+ -webkit-mask:radial-gradient(circle at 0 100%,#0000 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 11px,#000 11.5px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 100%,#0000 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 11px,#000 11.5px) right/51% 100% no-repeat;
+ -webkit-mask-clip:border-box;mask-clip:border-box}
+.pass .pfoot{border-top:0;border-radius:0 0 var(--r) var(--r);
+ background:radial-gradient(circle at 0 0,#0000 11px,var(--edge) 11px 12.5px,#0000 13px) -1px 0/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 11px,var(--edge) 11px 12.5px,#0000 13px) right -1px top 0/51% 100% no-repeat,var(--b);
+ -webkit-mask:radial-gradient(circle at 0 0,#0000 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 11px,#000 11.5px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 0,#0000 11px,#000 11.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 11px,#000 11.5px) right/51% 100% no-repeat}
+.pass .pfoot::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:2px dashed color-mix(in srgb,currentColor 24%,transparent);transform:translateY(-1px)}
+.pass .ptop{padding:16px 18px 0}
+.pass .route{gap:10px;padding:10px 18px 2px}
+.pass .code{font-size:clamp(38px,14vw,56px);font-size:clamp(38px,14cqi,58px);white-space:nowrap}
+.pass.train .code{font-size:clamp(26px,8vw,40px);font-size:clamp(26px,9cqi,44px)}
+.pass .arc{height:56px;min-width:0}
+.pass .arc>svg{display:block;width:100%;height:40px}
+.pass .fly{position:absolute;left:50%;top:13px;width:0;height:0}
+.pass .fly i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--veh);display:grid;place-items:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--veh) 22%,transparent)}
+.pass .fly svg{width:18px;height:18px;fill:#fff}
+.pass .arc .dur{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:12px;padding:5px 9px}
+.pass .times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 18px 16px}
+.pass .times>div:last-child{text-align:right}
+.pass .times b{font:800 28px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.pass .times span{display:block;font-size:14px;line-height:1.35;opacity:1;font-weight:600}
+.pass .times span.ko{font-weight:500;color:light-dark(#4d576b,#b4bfd8)}
+.pass .meta{border-top:0;padding:16px 18px 12px;gap:8px 20px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#4d576b,#b4bfd8)}
+.pass .meta div b{font-size:16px;letter-spacing:0;text-transform:none;color:light-dark(#0e1626,#eef2fb);margin-top:2px}
+.pass .meta [data-sx]{text-transform:none;letter-spacing:0}
+.pass .pextra{padding:0 18px 14px}
+#v-tickets .pextra .btns{margin-top:8px}
+.pass .pextra>p{margin:0}
+.pass .small{color:light-dark(#4d576b,#b4bfd8)}
+
+/* ---- tickets page ---- */
+#v-tickets #tlist .tg>.wl{margin-top:18px!important}
+#v-tickets .bk{min-width:0;align-self:start}
+#v-tickets .card.bk{padding:16px}
+#v-tickets .bk h3{margin-bottom:2px}
+#v-tickets .flags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#v-tickets .wl{align-items:center}
+#v-tickets .bwhere{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+#v-tickets .bk th{width:38%;border-top:1px solid var(--line)}
+#v-tickets .bk th,#v-tickets .bk td{padding-block:7px}
+#v-tickets .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin:0}
+#v-tickets .facts div{border-top:1px solid var(--line);padding:7px 0;min-width:0;overflow-wrap:anywhere}
+#v-tickets .facts .wide{grid-column:1/-1}
+#v-tickets .facts dt{font:600 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+#v-tickets .facts dd{margin:0;font-weight:600;font-size:15px}
+#v-tickets .bk .qr{display:flex;align-items:center;gap:14px;text-align:left}
+#v-tickets .bk .qr img{width:104px!important;margin:0;flex:none}
+#v-tickets .bk .qr .qrhint{margin:0;font-size:14px;cursor:zoom-in}
+#v-tickets .bnote{margin:8px 0 0}
+#v-tickets .bk .btns{margin-top:10px}
+#v-tickets .bk .btn{min-height:44px;flex:1 1 auto;justify-content:center;padding:6px 6px;white-space:nowrap;font-size:13px}
+#v-tickets .bk .btns{gap:6px}
+#v-tickets .bk summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}
+#v-tickets .bk summary::-webkit-details-marker{display:none}
+#v-tickets .bk summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;rotate:-45deg;transition:rotate .2s}
+#v-tickets .bk details[open]>summary::before{rotate:45deg}
+#v-tickets details.tkmore{margin-top:10px;border-top:1px solid var(--line)}
+#v-tickets .morein .house{margin-top:4px}
+#v-tickets .tflag{margin:0 4px 6px}
+.pill.tnext{background:var(--redFill);color:#fff}
+.pill.tdone{background:var(--soft);color:var(--mute)}
+#v-tickets .card.bk.is-next{border:2px solid var(--red)}
+#v-tickets .bk.is-next .phead{--edge:var(--red)}
+#v-tickets .bk.is-next .pfoot{--edge:var(--red)}
+#v-tickets .card.bk.is-done{border-style:dashed;box-shadow:none}
+#v-tickets .bk.is-done h3{color:var(--mute)}
+#v-tickets .bk.is-done .pass{filter:saturate(.2)}
+#v-tickets .tempty{margin-top:8px;text-align:center}
+#v-tickets .tempty[hidden]{display:none}
+#v-tickets .tempty b{font:700 20px var(--disp)}
+#v-tickets .tempty .btn{min-height:44px}
+
+/* ---- codes ---- */
+.qr{max-width:100%;text-align:center}
+.qr img{max-width:100%}
+.qr img[role=button]{cursor:zoom-in;display:block;margin:0 auto}
+.qr .qrhint{display:block;margin-top:6px;font:600 12.5px var(--body);color:#3d475c}
+
+#qrfs{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;background:#fff;color:#0e1626;color-scheme:light;
+ padding:max(16px,env(safe-area-inset-top)) 24px max(16px,env(safe-area-inset-bottom));overflow:hidden;overscroll-behavior:contain;touch-action:pinch-zoom}
+#qrfs[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
+#qrfs::backdrop{background:#fff}
+#qrfs h2{margin:0;font:700 20px/1.25 var(--disp);text-align:center;color:#0e1626}
+#qrfs .qrbox{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#qrfs img{display:block;height:auto;max-height:100%;object-fit:contain}
+#qrfs button{width:min(100%,420px);min-height:56px;border:0;border-radius:99px;background:#0e1626;color:#fff;font:700 18px var(--disp);cursor:pointer;flex:none}
+#qrfs button:focus-visible{outline:3px solid #1f4fd8;outline-offset:3px}
+
+@media(prefers-reduced-motion:no-preference){
+ #v-tickets details.tkmore[open]>.morein{animation:tkopen .3s var(--ease)}
+ @keyframes tkopen{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){#v-tickets .bk summary::before{transition:none}}
+
+/* booking refs table: name and trip on one line, the two codes side by side */
+@media(max-width:600px){
+ #v-tickets .stack tbody{display:block}
+ #v-tickets .stack tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;align-items:start}
+ #v-tickets .stack td{padding:0;min-width:0;overflow-wrap:anywhere}
+ #v-tickets .stack td:nth-child(-n+2){align-self:center}
+ #v-tickets .stack td:nth-child(-n+2)::before{display:none}
+ #v-tickets .stack td:nth-child(n+3)::before{float:none;display:block;width:auto;margin:0 0 2px}
+}

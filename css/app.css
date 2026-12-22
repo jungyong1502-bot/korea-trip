@@ -1,0 +1,20 @@
+/* Feels like an app: safe areas round the notch and home bar, no grey tap flash, no rubber-band page */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+.btab,.side,.top,.chip,.btn,.dpick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.top{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+@media(max-width:900px){
+ main{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ .btab{bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px))}
+ .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+.inst{position:relative;display:flex;gap:14px;align-items:center;padding:16px 44px 16px 16px}
+#v-more .inst{margin-bottom:14px;padding-right:16px}
+.inst img{border-radius:13px;flex:none}
+.inst h3{margin:0 0 4px;font-size:18px}.inst p{margin:0;font-size:14.5px}
+.inst p svg{width:17px;height:17px;vertical-align:-3px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inst .btn{margin-top:10px;min-height:44px}
+.instx{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);cursor:pointer}
+/* painted winter backdrop, already soft so it needs no blur */
+.bgfx img{inset:0;width:100%;height:100%;filter:none;opacity:1}
+.bgfx::after{background:light-dark(rgb(240 244 251/.86),rgb(8 12 24/.38))}
+@media(max-width:480px){.clock .pt{display:none}}
