@@ -107,3 +107,27 @@ html[data-vt=b]::view-transition-new(dayhero),html[data-vt=b]::view-transition-n
 
 /* desktop: food sits under the timeline, map and notes stay alongside */
 @media(min-width:981px){#v-days .g2>.food{grid-column:1;margin-top:0!important}#v-days .g2>.dside{grid-column:2;grid-row:1/span 2}}
+/* ---- phone fixes ---- */
+/* long hero text starts high on a small screen: darker behind it, so bright photos don't wash it out */
+@media(max-width:600px){#v-days .dhero::after{background:linear-gradient(180deg,rgb(5 12 30/.4),rgb(5 12 30/.42) 25%,rgb(5 12 30/.84))}}
+/* "Day before" and "On the way" fit the narrow time column */
+@media(max-width:900px){#v-days .tl li.stop .tm{font-size:16px}}
+/* Korean names break between words, not mid-word */
+#v-days .kbtn{word-break:keep-all}
+/* photo credits: bigger tap area, same look */
+#v-days .stopimg a::after,#v-days .dhero a.cr::after{content:"";position:absolute;inset:-8px}
+#v-days .dhero a.cr{position:relative}
+/* the food card arrow stays on the title line */
+#v-days .food summary{position:relative;padding-right:24px}
+#v-days .food summary::after{position:absolute;right:0;top:50%;translate:0 -50%}
+/* small phones: the boarding pass inside the timeline is narrow, so its big letters shrink */
+@media(max-width:360px){
+ #v-days .tl .pass :is(.ptop,.route,.times,.meta,.pextra){padding-left:10px;padding-right:10px}
+ #v-days .tl .pass .route{gap:4px}
+ #v-days .tl .pass .code{font-size:26px}
+ #v-days .tl .pass.train .code{font-size:17px}
+ #v-days .tl .pass .times{gap:6px}
+ #v-days .tl .pass .times b{font-size:20px}
+ #v-days .tl .pass .times span{font-size:12px}
+ #v-days .tl .pass .arc .dur{font-size:10px;padding:3px 5px;white-space:nowrap}
+}

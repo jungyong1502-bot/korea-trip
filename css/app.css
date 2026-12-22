@@ -1,5 +1,25 @@
+/* ---------- shell: header on small phones and in landscape ---------- */
+/* the time and trip day must never slide under the buttons; the date picker gives way instead */
+@media(max-width:900px){html body .top .clock{flex:none}html body .top select.pv{flex:0 1 auto;min-width:0}}
+@media(max-width:380px){
+ html body .top{gap:6px}
+ html body .top .clock small{font-size:12px}
+ html body .top .ibtn{width:36px;height:36px}
+ html body .top select.pv{padding:0 4px;font-size:12.5px}
+}
+/* the "Copied" bubble was squashed into half the screen */
+html body .toast{width:max-content;max-width:calc(100% - 24px);text-align:center;overflow-wrap:anywhere;border-radius:22px}
+/* phone on its side: slimmer header and bottom bar so the page keeps most of the screen */
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ html body .top{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ html body .top .clock small{display:inline;margin-left:8px}
+ html body .btab{padding:3px;bottom:max(6px,calc(env(safe-area-inset-bottom) - 12px))}
+ html body .btab a{flex-direction:row;justify-content:center;gap:6px;min-height:40px;padding:0}
+}
 /* Feels like an app: safe areas round the notch and home bar, no grey tap flash, no rubber-band page */
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+/* pages slide in from the side: cut that off at the body, or phones widen the whole page and push the bottom bar off */
+html{overflow-x:clip}
 .btab,.side,.top,.chip,.btn,.dpick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .top{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 @media(max-width:900px){
@@ -18,3 +38,21 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overs
 .bgfx img{inset:0;width:100%;height:100%;filter:none;opacity:1}
 .bgfx::after{background:light-dark(rgb(240 244 251/.86),rgb(8 12 24/.38))}
 @media(max-width:480px){.clock .pt{display:none}}
+/* map */
+/* date buttons keep their own width in one row; a fade shows there's more to that side */
+#mchips{position:relative;overscroll-behavior-x:contain;margin:0 0 12px;padding:4px 2px 6px;--l:#000;--r:#000;-webkit-mask-image:linear-gradient(90deg,var(--l),#000 40px,#000 calc(100% - 40px),var(--r));mask-image:linear-gradient(90deg,var(--l),#000 40px,#000 calc(100% - 40px),var(--r))}
+#mchips.ml{--l:transparent}#mchips.mr{--r:transparent}
+#mchips .chip{flex:none;white-space:nowrap}
+@media(min-width:901px){#mchips{flex-wrap:wrap!important;-webkit-mask-image:none;mask-image:none}}
+/* keep the map's own layers under the top and bottom bars */
+.mapbox,.bigmap{position:relative;z-index:0}
+/* phones: the map fits between the two bars, leaving room above it to scroll the page */
+@media(max-width:900px){.bigmap{height:clamp(min(300px,100vh - 200px),100vh - 370px,640px);height:clamp(min(300px,100svh - 200px),100svh - 370px,640px);min-height:0;scroll-margin-top:76px}}
+/* pins: "Stay" grows from its own centre; unnumbered pins on the whole-trip map are small dots */
+.mk.stay{width:max-content;white-space:nowrap;margin-left:50%;transform:translateX(-50%)}
+.mk.dot{width:16px;height:16px;margin:6px}
+.mk.stay.up{margin-top:-26px}
+.lbl{pointer-events:none}
+/* an open popup gets the whole map, zoom buttons step aside */
+.leaflet-container:has(.leaflet-popup) .leaflet-control-zoom{visibility:hidden}
+.leaflet-container .leaflet-control-attribution{font-size:9.5px}

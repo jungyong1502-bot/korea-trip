@@ -61,6 +61,16 @@
 #v-home .heads .alert:hover{background:var(--soft)}
 #v-home .heads .alert:active{background:var(--soft);transform:scale(.98)}
 
+/* key times under the route: room for "Tue 29, 14:47" on one line */
+@media(max-width:600px){#v-home .hgrid>.w12 .keyt div{grid-template-columns:112px minmax(0,1fr)}}
+/* phone on its side: keep the whole hero on screen */
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ #v-home .hero{height:calc(100vh - 118px);height:calc(100dvh - 118px);min-height:230px}
+ #v-home .htit{top:14px}
+ #v-home .htit h1{font-size:60px}
+ #v-home .htit .glasst{margin-top:6px}
+}
+
 /* progress bars */
 #v-home .pbar i{width:100%;border-radius:0;transform-origin:left;transform:scaleX(var(--p));transition:transform .9s var(--ease)}
 #v-home .pbar.pre i{transform:scaleX(0)}

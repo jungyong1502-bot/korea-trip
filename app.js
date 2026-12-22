@@ -132,23 +132,38 @@ function bookCard(b,state=""){const p=b.pass&&PASS[b.pass];const done=state==="d
 let geoP=null;const geo=()=>geoP||(geoP=fetch("geo.json").then(r=>r.json()).catch(()=>null));
 const dark=()=>{const t=document.documentElement.dataset.theme;return t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)};
 function makeMap(el){if(!window.L)return null;const m=L.map(el,{zoomSnap:.25,scrollWheelZoom:false}).setView([36.3,127.8],7);m.attributionControl.setPrefix("Leaflet").addAttribution("Outlines: southkorea-maps / KOSTAT");
- geo().then(g=>{if(!g)return;const dk2=dark();L.geoJSON(g.prov,{interactive:false,style:{color:dk2?"#2b3a58":"#a9bfd8",weight:1,fillColor:dk2?"#141d31":"#f7f4ec",fillOpacity:1}}).addTo(m).bringToBack();L.geoJSON(g.city,{interactive:false,style:{color:dk2?"#34466a":"#c3d2e3",weight:.8,fillColor:dk2?"#192339":"#fffdf8",fillOpacity:1}}).addTo(m);m._lay&&m._lay.eachLayer(x=>x.bringToFront&&x.bringToFront())});
+ geo().then(g=>{if(!g)return;const dk2=dark();L.geoJSON(g.prov,{interactive:false,style:{color:dk2?"#2b3a58":"#a9bfd8",weight:1,fillColor:dk2?"#141d31":"#f7f4ec",fillOpacity:1}}).addTo(m).bringToBack();L.geoJSON(g.city,{interactive:false,style:{color:dk2?"#34466a":"#c3d2e3",weight:.8,fillColor:dk2?"#192339":"#fffdf8",fillOpacity:1}}).addTo(m);m._lay&&m._lay.eachLayer(x=>x.bringToFront&&x.bringToFront());m._spread&&m._spread()});
  const big=L.layerGroup().addTo(m),small=L.layerGroup();
  [["Busan",35.17,129.07],["Seoul",37.57,126.98],["Vivaldi Park",37.67,127.68]].forEach(([n,a,b])=>L.tooltip({permanent:true,direction:"center",className:"lbl"}).setLatLng([a,b]).setContent(n).addTo(big));
  [["Haeundae",35.166,129.158],["Yeongdo",35.083,129.066],["Nampo",35.104,129.028],["Gwangalli",35.150,129.112],["Seomyeon",35.162,129.058],["Jongno",37.576,126.995],["Gangnam",37.498,127.028],["Hongdae",37.553,126.922],["Jamsil",37.507,127.088],["Seongsu",37.548,127.050],["Bukhansan",37.665,126.965]].forEach(([n,a,b])=>L.tooltip({permanent:true,direction:"center",className:"lbl"}).setLatLng([a,b]).setContent(n).addTo(small));
- m.on("zoomend",()=>{if(m.getZoom()>=10.5){m.removeLayer(big);small.addTo(m)}else{m.removeLayer(small);big.addTo(m)}});return m}
+ m.on("zoomend",()=>{if(m.getZoom()>=10.5){m.removeLayer(big);small.addTo(m)}else{m.removeLayer(small);big.addTo(m)}});
+ /* day maps: push numbered pins that sit on each other apart, with a thin line back to the real spot. Then move area names off the pins. */
+ const lead=L.layerGroup().addTo(m);m._spread=()=>{if(!m._loaded||!m._lay||!m.getSize().x)return;lead.clearLayers();const z=m.getZoom();
+  const pins=[];m._lay.eachLayer(x=>{if(!x.getIcon)return;const q=m.project(x.getLatLng(),z),el=x.getElement()?.firstChild;pins.push({x,el,q,p:q.clone(),w:(el?.offsetWidth||28)/2,fix:!el||el.classList.contains("dot")})});
+  for(let n=0;n<60;n++){let hit=false;pins.forEach((a,i)=>pins.slice(i+1).forEach((b,k)=>{if(a.fix||b.fix)return;let dx=b.p.x-a.p.x,dy=b.p.y-a.p.y;const ox=a.w+b.w+1-Math.abs(dx),oy=29-Math.abs(dy);if(ox<=0||oy<=0)return;hit=true;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1){dx=Math.cos(i+k*2+1);dy=Math.sin(i+k*2+1)}
+    if(ox<oy){const h=ox/2*(dx<0?-1:1);a.p.x-=h;b.p.x+=h}else{const h=oy/2*(dy<0?-1:1);a.p.y-=h;b.p.y+=h}}));if(!hit)break}
+  /* only the drawing moves (CSS translate), so the pin's real position still works for "On map" and popups */
+  pins.forEach(o=>{if(!o.el)return;const d=o.p.subtract(o.q);o.el.style.translate=`${d.x}px ${d.y}px`;const pop=o.x.getPopup();if(pop&&!o.fix)pop.options.offset=L.point(d.x,d.y-7);if(o.p.distanceTo(o.q)>8){const c=o.x.getLatLng();L.polyline([c,m.unproject(o.p,z)],{interactive:false,color:dark()?"#eef2fb":"#0e1626",weight:1.5,opacity:.7}).addTo(lead);L.circleMarker(c,{interactive:false,radius:3,weight:1,color:"#fff",fillColor:"#0e1626",fillOpacity:1}).addTo(lead)}});
+  const taken=pins.map(o=>{const y=o.p.y-(o.x.getElement()?.firstChild.classList.contains("up")?26:0);return[o.p.x-o.w,y-14,o.p.x+o.w,y+14]}),left=m.project(m.getCenter(),z).x-m.getSize().x/2,right=left+m.getSize().x,top=m.project(m.getCenter(),z).y-m.getSize().y/2;taken.push([left,top,left+46,top+80]);
+  [big,small].forEach(g=>{if(!m.hasLayer(g))return;g.eachLayer(t=>{const el=t.getElement();if(!el)return;t._o=t._o||t.getLatLng();const q=m.project(t._o,z),w=el.offsetWidth/2+2,h=el.offsetHeight/2;
+    const at=q.x-w<left||q.x+w>right?undefined:[0,-24,24,-42,42,-60,60].find(y=>q.y+y-h>=top&&q.y+y+h<=top+m.getSize().y&&!taken.some(r=>q.x-w<r[2]&&q.x+w>r[0]&&q.y+y-h<r[3]&&q.y+y+h>r[1]));
+    el.style.visibility=at===undefined?"hidden":"";if(at!==undefined)taken.push([q.x-w,q.y+at-h,q.x+w,q.y+at+h]);t.setLatLng(m.unproject([q.x,q.y+(at||0)],z))})})};
+ m.on("moveend",m._spread);return m}
 const mkI=(t,cls)=>L.divIcon({className:"",html:`<div class="mk ${cls}">${t}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
 function drawDay(m,i){if(!m)return[];if(m._lay)m._lay.remove();const lay=m._lay=L.layerGroup().addTo(m);setTimeout(()=>lay.eachLayer(x=>x.bringToFront&&x.bringToFront()),0);const d=D[i],cls=d.c==="se"?"se":"",pts=[],seen={},mk=[];
  d.s.forEach((s,j)=>{const c=C[s.at];if(!c){mk.push(null);return}if(seen[s.at]){mk.push(seen[s.at]);return}pts.push(c);const stay=/stay$/.test(s.at);
-  const p=P[s.at];const x=L.marker(c,{icon:mkI(stay?"Stay":j+1,stay?"stay":cls),title:p[0]}).addTo(lay).bindPopup(`<b>${esc(s.t)} · ${esc(s.h)}</b><br>${esc(p[0])}${p[1]?`<br><span class="ko">${esc(p[1])}</span>`:""}<br><a href="${gm(p[2])}" target="_blank" rel="noopener">Google Maps</a> · <a href="${nv(p[1]||p[2])}" target="_blank" rel="noopener">Naver</a>`);
+  const p=P[s.at];const x=L.marker(c,{icon:mkI(stay?"Stay":j+1,stay?"stay":cls),title:p[0]}).addTo(lay).bindPopup(`<b>${esc(s.t)} · ${esc(s.h)}</b><br>${esc(p[0])}${p[1]?`<br><span class="ko">${esc(p[1])}</span>`:""}<br><a href="${gm(p[2])}" target="_blank" rel="noopener">Google Maps</a> · <a href="${nv(p[1]||p[2])}" target="_blank" rel="noopener">Naver</a>`,{maxWidth:220,minWidth:0,autoPanPadding:[8,8]});
   x.on("click",()=>hl(i,j));seen[s.at]=x;mk.push(x)});
+ /* a day that sets off from the stay but never lists it as a stop still shows where it starts */
+ d.s.forEach(s=>{const k=s.from,c=C[k];if(!c||!C[s.at]||seen[k]||!/stay$/.test(k))return;pts.push(c);seen[k]=L.marker(c,{icon:mkI("Stay","stay"),title:P[k][0]}).addTo(lay).bindPopup(`<b>Your stay</b><br>${esc(P[k][0])}`,{maxWidth:220,minWidth:0,autoPanPadding:[8,8]})});
  d.s.forEach(s=>{if(s.from&&C[s.from]&&C[s.at])L.polyline([C[s.from],C[s.at]],{color:d.c==="se"?"#d7263d":"#1f4fd8",weight:3,opacity:.75,dashArray:"6 8"}).addTo(lay)});
- if(d.iso==="2026-12-24")m.setView([35.6,128.6],6.5);else if(pts.length)m.fitBounds(L.latLngBounds(pts).pad(pts.length>1?.2:0),{maxZoom:13});
- return mk}
+ if(d.iso==="2026-12-24")m.setView([35.6,128.6],6.5,{animate:false});else if(pts.length)m.fitBounds(L.latLngBounds(pts),{maxZoom:13,paddingTopLeft:[76,36],paddingBottomRight:[36,36],animate:false});
+ m._spread();return mk}
 function drawAll(m){if(!m)return;if(m._lay)m._lay.remove();const lay=m._lay=L.layerGroup().addTo(m);const seen={};
- D.forEach((d,i)=>d.s.forEach((s,j)=>{const c=C[s.at];if(!c||seen[s.at])return;seen[s.at]=1;const stay=/stay$/.test(s.at);L.marker(c,{icon:mkI(stay?"Stay":"",stay?"stay":d.c==="se"?"se":""),title:P[s.at][0]}).addTo(lay).bindPopup(`<b>${esc(P[s.at][0])}</b><br>${esc(d.nav)} · ${esc(s.t)} ${esc(s.h)}<br><a href="#day-${dk(d.iso)}">Open the day</a>`)}));
+ D.forEach((d,i)=>d.s.forEach((s,j)=>{const c=C[s.at];if(!c||seen[s.at])return;seen[s.at]=1;const stay=/stay$/.test(s.at);L.marker(c,{icon:mkI(stay?"Stay":"",stay?"stay up":d.c==="se"?"dot se":"dot"),title:P[s.at][0],zIndexOffset:stay?1000:0}).addTo(lay).bindPopup(`<b>${esc(P[s.at][0])}</b><br>${esc(d.nav)} · ${esc(s.t)} ${esc(s.h)}<br><a href="#day-${dk(d.iso)}">Open the day</a>`,{maxWidth:220,minWidth:0,autoPanPadding:[8,8]})}));
  L.polyline([C.bsn,C.ssn],{color:"#0e1626",weight:2,opacity:.5,dashArray:"2 8"}).addTo(lay).bindTooltip("KTX, about 2 h 45 min");
- m.setView([36.35,128.0],7)}
+ m.fitBounds(L.latLngBounds(Object.keys(seen).map(k=>C[k])),{maxZoom:7,paddingTopLeft:[24,44],paddingBottomRight:[24,24],animate:false});m._spread()}
 
 /* ---------- shell ---------- */
 $("#sidenav").innerHTML=VIEWS.map(g=>`<h5>${g[0]}</h5>${g[1].map(([k,n])=>`<a class="nv" href="#${k}" data-v="${k}">${ico(k)}${n}</a>`).join("")}`).join("");
@@ -351,7 +366,7 @@ function renderDays(){daysOff();const wasX=$("#dpick")?.scrollLeft;const d=D[day
  const dp=$("#dpick"),pk=$("#dpick .on");if(pk){const x=pk.offsetLeft-(dp.clientWidth-pk.offsetWidth)/2;if(wasX!=null&&moving()&&!document.documentElement.dataset.vt){dp.scrollLeft=wasX;dp.scrollTo({left:x,behavior:"smooth"})}else dp.scrollLeft=x}
  dp.addEventListener("click",e=>{growBtn=e.target.closest("button[data-day]")});
  if(dmap){dmap._animatingZoom=false;dmap.remove();dmap=null}
- dmap=makeMap($("#dmap"));dmk=drawDay(dmap,dayI);daysOn()}
+ dmap=makeMap($("#dmap"));if(dmap&&matchMedia("(pointer:coarse)").matches)dmap.dragging.disable();dmk=drawDay(dmap,dayI);daysOn()}
 const HERO={"2026-12-24":"pus","2026-12-25":"gwang","2026-12-26":"hbeach","2026-12-27":"taejong","2026-12-28":"seomyeon","2026-12-29":"bsn","2026-12-30":"ski","2026-12-31":"lwt","2027-01-01":"coex","2027-01-02":"bukhan","2027-01-03":"seongsu","2027-01-04":"ssn"};
 function hl(i,j){document.querySelectorAll(".tl>li.hl").forEach(x=>x.classList.remove("hl"));const li=document.getElementById(`s${i}-${j}`);if(li){li.classList.add("hl");return li}}
 function focusStop(j){const li=hl(dayI,j);if(li)li.scrollIntoView({block:"center",behavior:moving()?"smooth":"auto"})}
@@ -382,7 +397,12 @@ function renderMap(){$("#v-map").innerHTML=`<h1 class="ph">Trip map</h1><p>Blue 
  <div class="chips scroll" style="flex-wrap:nowrap" id="mchips"><button type="button" class="chip ${mdi<0?"on":""}" data-md="-1">Whole trip</button>${D.map((d,i)=>`<button type="button" class="chip ${mdi===i?"on":""}" data-md="${i}">${esc(d.nav)}</button>`).join("")}</div>
  <div class="bigmap" id="bmap"></div><p class="small" id="mcap"></p>`;
  if(bmap){bmap.remove();bmap=null}bmap=makeMap($("#bmap"));if(bmap)bmap.scrollWheelZoom.enable();showM();
- $("#mchips").addEventListener("click",e=>{const b=e.target.closest("[data-md]");if(!b)return;mdi=+b.dataset.md;document.querySelectorAll("#mchips .chip").forEach(c=>c.classList.toggle("on",c===b));showM()})}
+ const row=$("#mchips"),edge=()=>{row.classList.toggle("ml",row.scrollLeft>4);row.classList.toggle("mr",row.scrollLeft+row.clientWidth<row.scrollWidth-4)};
+ const centre=(c,behavior)=>row.scrollTo({left:c.offsetLeft-(row.clientWidth-c.offsetWidth)/2,behavior});
+ row.addEventListener("scroll",edge,{passive:true});if(window.ResizeObserver)new ResizeObserver(edge).observe(row);centre(row.querySelector(".on"),"auto");edge();
+ row.addEventListener("click",e=>{const b=e.target.closest("[data-md]");if(!b)return;mdi=+b.dataset.md;document.querySelectorAll("#mchips .chip").forEach(c=>c.classList.toggle("on",c===b));centre(b,moving()?"smooth":"auto");showM();
+  /* short phone screens: if the map runs under the bottom bar, bring the dates and map up */
+  if(matchMedia("(max-width:900px)").matches&&$("#bmap").getBoundingClientRect().bottom>innerHeight-84)scrollBy({top:row.getBoundingClientRect().top-$(".top").offsetHeight-2,behavior:moving()?"smooth":"auto"})})}
 function showM(){if(!bmap)return;if(mdi<0){drawAll(bmap);$("#mcap").textContent="Every place on the trip. Tap a pin for the day it's on."}else{drawDay(bmap,mdi);const d=D[mdi];$("#mcap").innerHTML=`${esc(d.nav)}: ${esc(d.h)} · <a href="#day-${dk(d.iso)}">Open the day</a>`}}
 
 /* ---------- getting around ---------- */

@@ -160,3 +160,16 @@ a.card{transition:scale .18s var(--ease),translate .25s var(--ease)}
 #v-more .mg-1 .badge{background:var(--redBg);color:var(--red)}
 #v-more .mg-2 .badge{background:var(--okBg);color:var(--ok)}
 #v-more .mg-3 .badge{background:var(--goldBg);color:light-dark(#8a5a10,#f5c46b)}
+
+/* phone fixes: phrases drop the English under the Korean instead of squashing it; bigger tap targets */
+#v-know .phrase{display:flex;flex-wrap:wrap;justify-content:space-between}
+#v-know .phrase>div:first-child{flex:none;max-width:100%}
+#v-know .phrase>div:last-child{flex:1 1 6em}
+#v-diary .wl a{padding:14px 0 14px 12px;margin:-14px 0}
+#v-diary textarea{field-sizing:content;max-height:60vh}
+#v-diary #dcopy{min-height:44px}
+#v-ask .bub a[href^="#day-"]{display:inline-block;padding:11px 0}
+@media(max-width:359px){#v-more .more{grid-template-columns:repeat(2,minmax(0,1fr))}#v-more .more a{padding:14px}}
+#v-ask .bub p a{padding-block:12px}
+#v-ask .bub .kbtn{min-height:44px}
+#v-more .more a span{display:block;line-height:1.35;margin-top:2px}

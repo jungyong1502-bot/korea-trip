@@ -81,6 +81,7 @@
 #v-tickets .tempty .btn{min-height:44px}
 
 /* ---- codes ---- */
+.pin .btn{min-height:52px}
 .qr{max-width:100%;text-align:center}
 .qr img{max-width:100%}
 .qr img[role=button]{cursor:zoom-in;display:block;margin:0 auto}
