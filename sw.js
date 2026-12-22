@@ -1,7 +1,7 @@
 /* Offline copy. Page, code and locked codes: newest version first, saved copy if there's no signal.
    Photos, fonts and the map library: saved copy first. Raise CACHE when photos change. */
-const CACHE="korea-2";
-const CORE=["./","css/base.css?v=4","css/home.css?v=4","css/days.css?v=4","css/tickets.css?v=4","css/touch.css?v=4","css/app.css?v=4","vendor/motion.js?v=4","js/fx.js?v=4","data.js?v=4","app.js?v=4","js/touch.js?v=4","js/tickets.js?v=4","js/install.js?v=4","glass.js?v=4","geo.json","secrets.enc.json","manifest.webmanifest","icons/icon-192.png",
+const CACHE="korea-3";
+const CORE=["./","css/base.css?v=5","css/home.css?v=5","css/days.css?v=5","css/tickets.css?v=5","css/touch.css?v=5","css/app.css?v=5","vendor/motion.js?v=5","js/fx.js?v=5","data.js?v=5","app.js?v=5","js/touch.js?v=5","js/tickets.js?v=5","js/install.js?v=5","glass.js?v=5","geo.json","secrets.enc.json","manifest.webmanifest","icons/icon-192.png",
 "photos/backdrop.jpg","photos/ski.jpg",..."biff bsn bukhan coex ddp gbg gwang gwangjang hongdae huin ikseon jagal lwt mipo nampo pus seomyeon seongsu songdo ssn sstay taejong xsky".split(" ").map(k=>`photos/${k}.jpg`)];
 const CDN=["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled([...CORE.map(u=>c.add(new Request(u,{cache:"reload"}))),...CDN.map(u=>fetch(u,{mode:"no-cors"}).then(r=>c.put(u,r)))])))});

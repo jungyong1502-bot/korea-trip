@@ -6,7 +6,7 @@
 {
 const ok=/Chrome\/\d/.test(navigator.userAgent)&&!/CriOS|FxiOS|Edg\/|OPR\//.test(navigator.userAgent)&&!matchMedia("(prefers-reduced-transparency: reduce)").matches;
 if(ok){
-const SEL=".btab,.top,.sarrow,.dots,.htit .glasst,.modal .card,.ibtn";
+const SEL=".btab,.top,.sarrow,.dots,.htit .glasst,.dhero .tg span,.next,.modal .card,.ibtn,.dpick button:not(.on)";
 const ss=(a,b,x)=>{const t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t)};
 const sdBox=(px,py,bx,by)=>{const dx=Math.abs(px)-bx,dy=Math.abs(py)-by;return Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)};
 function createRefractionMap(width,height,radius,strength,basis){
